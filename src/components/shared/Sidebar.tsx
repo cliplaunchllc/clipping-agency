@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, Settings, ContactRound, BookOpen, Wallet, Gift, School, UserCheck,
+  LayoutDashboard, Settings, ContactRound, BookOpen, Gift, School, UserCheck,
 } from "lucide-react";
 
 const NAV_ITEMS = {
@@ -14,8 +14,7 @@ const NAV_ITEMS = {
     { label: "Freebies", href: "/agency/freebies", icon: Gift },
     { label: "Skool", href: "/agency/skool", icon: School },
     { label: "SOPs", href: "/agency/sops", icon: BookOpen },
-    { label: "Team Payments", href: "/agency/team-payments", icon: Wallet },
-    { label: "Settings", href: "/agency/settings", icon: Settings },
+{ label: "Settings", href: "/agency/settings", icon: Settings },
   ],
   agency_team: [
     { label: "Client Onboarding", href: "/agency/onboarding", icon: UserCheck },
