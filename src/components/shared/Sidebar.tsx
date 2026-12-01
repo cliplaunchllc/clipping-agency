@@ -4,13 +4,13 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, Settings, ContactRound, BookOpen, Gift, School, UserCheck,
+  LayoutDashboard, Settings, ContactRound, BookOpen, Gift, School, UserCheck, Users,
 } from "lucide-react";
 
 const NAV_ITEMS = {
   agency: [
     { label: "Client Onboarding", href: "/agency/onboarding", icon: UserCheck },
-    { label: "CRM", href: "/agency/crm", icon: ContactRound },
+    { label: "CRM", href: "/agency/crm", icon: Users },
     { label: "Freebies", href: "/agency/freebies", icon: Gift },
     { label: "Skool", href: "/agency/skool", icon: School },
     { label: "SOPs", href: "/agency/sops", icon: BookOpen },
