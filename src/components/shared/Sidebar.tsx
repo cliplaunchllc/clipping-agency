@@ -67,8 +67,8 @@ export default function Sidebar({ role, userName: userNameProp, isTeamMember }: 
   return (
     <aside
       style={{
-        width: 232,
-        minWidth: 232,
+        width: 180,
+        minWidth: 180,
         position: "fixed",
         left: 0,
         top: 0,
