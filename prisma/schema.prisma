@@ -440,6 +440,130 @@ model FreebieAsset {
   freebie Freebie @relation(fields: [freebieId], references: [id], onDelete: Cascade)
 }
 
+// ─── CRM v2 ──────────────────────────────────────────────────────────────────
+
+enum CrmNiche {
+  gaming
+  agency
+  podcast
+  creator
+  brand
+  other
+}
+
+enum CrmDealStage {
+  New
+  Contacted
+  Replied
+  Interested
+  CallBooked
+  ProposalSent
+  Won
+  Lost
+  Nurture
+}
+
+enum CrmOwner {
+  Evan
+  Andrew
+}
+
+enum CrmActivityType {
+  email_sent
+  email_reply
+  call_booked
+  call_done
+  note
+  stage_change
+  payment
+}
+
+model CrmCompany {
+  id        String     @id @default(cuid())
+  name      String
+  domain    String     @unique
+  niche     CrmNiche   @default(other)
+  country   String?
+  size      String?
+  website   String?
+  tags      String[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  contacts   CrmContact[]
+  deals      CrmDeal[]
+  activities CrmActivity[]
+}
+
+model CrmContact {
+  id        String   @id @default(cuid())
+  companyId String
+  firstName String
+  lastName  String?
+  email     String   @unique
+  title     String?
+  phone     String?
+  linkedin  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company    CrmCompany    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  deals      CrmDeal[]
+  activities CrmActivity[]
+}
+
+model CrmDeal {
+  id               String       @id @default(cuid())
+  companyId        String
+  contactId        String?
+  stage            CrmDealStage @default(New)
+  owner            CrmOwner     @default(Evan)
+  source           String?      // Instantly campaign name, inbound, referral, Calendly
+  value            Float?
+  firstContactedAt DateTime?
+  lastContactedAt  DateTime?
+  lastReplyAt      DateTime?
+  wonAt            DateTime?
+  lostReason       String?
+  clientId         String?      // links to Client once Won
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  company    CrmCompany    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  contact    CrmContact?   @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  activities CrmActivity[]
+  tasks      CrmTask[]
+}
+
+model CrmActivity {
+  id          String          @id @default(cuid())
+  contactId   String?
+  companyId   String?
+  dealId      String?
+  type        CrmActivityType
+  summary     String          @db.Text
+  occurredAt  DateTime        @default(now())
+  externalId  String?         @unique // for dedupe (e.g. Instantly message ID)
+  createdAt   DateTime        @default(now())
+
+  contact CrmContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  company CrmCompany? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  deal    CrmDeal?    @relation(fields: [dealId], references: [id], onDelete: SetNull)
+}
+
+model CrmTask {
+  id      String    @id @default(cuid())
+  dealId  String
+  title   String
+  dueAt   DateTime?
+  done    Boolean   @default(false)
+  owner   CrmOwner  @default(Evan)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  deal CrmDeal @relation(fields: [dealId], references: [id], onDelete: Cascade)
+}
+
 // ─── Lead Factory ────────────────────────────────────────────────────────────
 
 model LeadRun {
