@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
-function isAgency(session: Awaited<ReturnType<typeof auth>>) {
+function isAgency(session: { user?: { role?: string } | null } | null) {
   return session?.user?.role === "agency";
 }
 

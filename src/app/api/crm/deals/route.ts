@@ -3,7 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { CrmDealStage } from "@prisma/client";
 
-function isAgency(session: Awaited<ReturnType<typeof auth>>) {
+function isAgency(session: { user?: { role?: string } | null } | null) {
   return session?.user?.role === "agency";
 }
 
