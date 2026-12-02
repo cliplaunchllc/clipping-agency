@@ -4,11 +4,15 @@
  * Env:   INSTANTLY_API_KEY, DATABASE_URL
  */
 import { PrismaClient, CrmDealStage } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { config } from "dotenv";
 config({ path: ".env.local" });
 config();
 
-const prisma = new PrismaClient();
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) throw new Error("DATABASE_URL not set");
+const adapter = new PrismaPg({ connectionString });
+const prisma = new PrismaClient({ adapter } as never);
 const INSTANTLY_BASE = "https://api.instantly.ai/api/v2";
 
 function domainFromEmail(email: string): string {
