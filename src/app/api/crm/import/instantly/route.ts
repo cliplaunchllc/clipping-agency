@@ -32,6 +32,12 @@ export async function POST(req: NextRequest) {
 
   for (const lead of leads) {
     try {
+      const hasReplied = !!lead.has_replied || !!lead.replied;
+      const isInterested = !!lead.interested || lead.lead_status === "Interested";
+
+      // Only import leads that have meaningfully engaged (replied or marked interested)
+      if (!hasReplied && !isInterested) continue;
+
       const email = lead.email?.toLowerCase().trim();
       const firstName = lead.first_name ?? lead.firstName ?? "";
       const lastName = lead.last_name ?? lead.lastName ?? "";
@@ -93,13 +99,18 @@ export async function POST(req: NextRequest) {
         const externalId = `instantly_send_${lead.send_id ?? lead.message_id}`;
         const existing = await prisma.crmActivity.findUnique({ where: { externalId } });
         if (!existing) {
+          const sentSummary = [
+            `Sent via Instantly${campaignName ? ` (${campaignName})` : ""}`,
+            lead.email_subject ? `Subject: ${lead.email_subject}` : null,
+            lead.email_body ? `Message: ${lead.email_body.slice(0, 400)}` : null,
+          ].filter(Boolean).join("\n");
           await prisma.crmActivity.create({
             data: {
               contactId: contact.id,
               companyId: company.id,
               dealId: deal.id,
               type: "email_sent",
-              summary: `Sent via Instantly${campaignName ? ` (${campaignName})` : ""}`,
+              summary: sentSummary,
               occurredAt: lead.sent_at ? new Date(lead.sent_at) : now,
               externalId,
             },
@@ -108,18 +119,23 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      // Log reply activity (dedupe by externalId)
+      // Log reply activity — includes the original message they replied to
       if (hasReplied && (lead.reply_id || lead.reply_message_id)) {
         const replyExtId = `instantly_reply_${lead.reply_id ?? lead.reply_message_id}`;
         const existing = await prisma.crmActivity.findUnique({ where: { externalId: replyExtId } });
         if (!existing) {
+          const replySummary = [
+            lead.reply_text ? `Their reply: ${lead.reply_text.slice(0, 400)}` : "Replied to email",
+            lead.email_subject ? `↩ In response to: "${lead.email_subject}"` : null,
+            lead.email_body ? `Original message: ${lead.email_body.slice(0, 300)}` : null,
+          ].filter(Boolean).join("\n\n");
           await prisma.crmActivity.create({
             data: {
               contactId: contact.id,
               companyId: company.id,
               dealId: deal.id,
               type: "email_reply",
-              summary: lead.reply_text ? `Reply: ${lead.reply_text.slice(0, 200)}` : "Replied to email",
+              summary: replySummary,
               occurredAt: lead.replied_at ? new Date(lead.replied_at) : now,
               externalId: replyExtId,
             },
@@ -159,6 +175,8 @@ interface InstantlyLead {
   reply_id?: string;
   reply_message_id?: string;
   reply_text?: string;
+  email_subject?: string;
+  email_body?: string;
   sent_at?: string;
   replied_at?: string;
 }
