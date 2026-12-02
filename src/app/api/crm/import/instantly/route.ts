@@ -70,8 +70,6 @@ export async function POST(req: NextRequest) {
         orderBy: { createdAt: "asc" },
       });
 
-      const hasReplied = !!lead.has_replied || !!lead.replied;
-      const isInterested = !!lead.interested || lead.lead_status === "Interested";
       const newStage = advanceStage(deal?.stage ?? "New", hasReplied, isInterested);
       const now = new Date();
 
